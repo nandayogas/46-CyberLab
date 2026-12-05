@@ -7,8 +7,7 @@ import { useAuth } from "@/lib/auth-context";
 import { logActivity } from "@/lib/data";
 import { RequireActive } from "@/components/Guard";
 import { AppShell } from "@/components/AppShell";
-import { useTools } from "@/lib/tools/useTools";
-import { CATEGORIES, type Category } from "@/lib/tools/registry";
+import { ToolsAdmin } from "@/components/admin/ToolsAdmin";
 
 const TABS = ["Users", "Tools", "Activity", "System", "Database"] as const;
 type Tab = (typeof TABS)[number];
@@ -37,7 +36,7 @@ function AdminContent() {
       </div>
       <div key={tab} className="rise">
         {tab === "Users" && <UsersTab />}
-        {tab === "Tools" && <ToolsTab />}
+        {tab === "Tools" && <ToolsAdmin />}
         {tab === "Activity" && <ActivityTab />}
         {tab === "System" && <SystemTab />}
         {tab === "Database" && <DatabaseTab />}
@@ -119,94 +118,6 @@ function StatusBadge({ status }: { status: string }) {
     : status === "pending" ? "bg-amber-500/15 text-amber-300"
     : "bg-zinc-500/15 text-zinc-400";
   return <span className={`rounded-full px-2 py-0.5 text-xs ${cls}`}>{status}</span>;
-}
-
-function ToolsTab() {
-  const { user } = useAuth();
-  const [refresh, setRefresh] = useState(0);
-  const { tools, loaded, error } = useTools(refresh);
-  const [editing, setEditing] = useState<string | null>(null);
-  const [draft, setDraft] = useState({ name: "", description: "", category: "information" as Category });
-  const [msg, setMsg] = useState<string | null>(null);
-
-  async function toggle(id: string, enabled: boolean) {
-    setMsg(null);
-    try {
-      await setDoc(doc(db, "toolConfig", id), { enabled }, { merge: true });
-      if (user) await logActivity(user.uid, user.email, "admin.tool.update", `${id}:enabled=${enabled}`);
-      setRefresh((n) => n + 1);
-    } catch {
-      setMsg("Gagal mengubah status tool.");
-    }
-  }
-
-  async function save(id: string) {
-    setMsg(null);
-    if (!draft.name.trim()) {
-      setMsg("Nama tool tidak boleh kosong.");
-      return;
-    }
-    try {
-      await setDoc(doc(db, "toolConfig", id), {
-        name: draft.name.trim().slice(0, 80),
-        description: draft.description.trim().slice(0, 300),
-        category: draft.category,
-      }, { merge: true });
-      if (user) await logActivity(user.uid, user.email, "admin.tool.update", `${id}:metadata`);
-      setEditing(null);
-      setRefresh((n) => n + 1);
-    } catch {
-      setMsg("Gagal menyimpan. Periksa koneksi.");
-    }
-  }
-
-  if (error) return <p className="text-sm text-red-300">{error}</p>;
-  if (!loaded) return <p className="text-sm text-zinc-500">Memuat…</p>;
-
-  return (
-    <section className="space-y-3">
-      <p className="text-xs text-zinc-500">
-        Aktif/nonaktif, nama, deskripsi, dan kategori disimpan di Firestore. Menambah tool baru berupa kode dilakukan lewat repository
-        (lib/tools/registry.ts dan components/tools/impl.tsx), lalu di-deploy ulang.
-      </p>
-      {msg && <p className="text-sm text-red-300">{msg}</p>}
-      {tools.map((t) => (
-        <div key={t.id} className="rounded-xl border border-white/10 bg-black/30 p-4 transition hover:border-white/20">
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="min-w-0 flex-1">
-              <p className="font-semibold">{t.name}</p>
-              <p className="text-xs text-zinc-500">{CATEGORIES[t.category]} · {t.available ? "berfungsi" : "butuh server"}</p>
-            </div>
-            <label className="flex cursor-pointer items-center gap-2 text-xs text-zinc-400">
-              <input type="checkbox" checked={t.enabled} onChange={(e) => toggle(t.id, e.target.checked)} className="accent-crimson" />
-              {t.enabled ? "Aktif" : "Nonaktif"}
-            </label>
-            <button onClick={() => {
-              setEditing(editing === t.id ? null : t.id);
-              setDraft({ name: t.name, description: t.description, category: t.category });
-            }} className="rounded-md border border-white/10 px-2.5 py-1 text-xs hover:bg-white/5">
-              {editing === t.id ? "Tutup" : "Edit"}
-            </button>
-          </div>
-          {editing === t.id && (
-            <div className="mt-4 grid gap-3 sm:grid-cols-2">
-              <input value={draft.name} maxLength={80} onChange={(e) => setDraft({ ...draft, name: e.target.value })}
-                className="rounded-lg border border-white/10 bg-black/40 px-3 py-2 text-sm outline-none focus:border-crimson/60" placeholder="Nama" />
-              <select value={draft.category} onChange={(e) => setDraft({ ...draft, category: e.target.value as Category })}
-                className="rounded-lg border border-white/10 bg-black/40 px-3 py-2 text-sm outline-none">
-                {(Object.keys(CATEGORIES) as Category[]).map((c) => <option key={c} value={c}>{CATEGORIES[c]}</option>)}
-              </select>
-              <textarea value={draft.description} maxLength={300} onChange={(e) => setDraft({ ...draft, description: e.target.value })}
-                className="min-h-[70px] rounded-lg border border-white/10 bg-black/40 px-3 py-2 text-sm outline-none focus:border-crimson/60 sm:col-span-2" placeholder="Deskripsi" />
-              <div className="sm:col-span-2">
-                <button onClick={() => save(t.id)} className="rounded-lg bg-gradient-to-r from-crimson to-red-800 px-4 py-2 text-sm font-semibold">Simpan</button>
-              </div>
-            </div>
-          )}
-        </div>
-      ))}
-    </section>
-  );
 }
 
 type ActRow = { uid: string; email: string | null; action: string; target: string; at: Timestamp | null };

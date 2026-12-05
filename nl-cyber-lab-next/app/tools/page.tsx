@@ -8,6 +8,7 @@ import { Empty } from "@/components/ui";
 import { useAuth } from "@/lib/auth-context";
 import { useTools } from "@/lib/tools/useTools";
 import { CATEGORIES, type Category } from "@/lib/tools/registry";
+import { ToolIcon } from "@/lib/tools/icons";
 
 export default function ToolsPage() {
   return (
@@ -64,7 +65,12 @@ function ToolsContent() {
                 <Link key={t.id} href={`/tool/?id=${t.id}`}
                   className="group flex flex-col rounded-2xl border border-white/10 bg-white/[0.035] p-5 transition duration-200 hover:-translate-y-1 hover:border-crimson/50 hover:shadow-[0_14px_40px_rgba(0,0,0,0.5)]">
                   <div className="flex items-center justify-between gap-2">
-                    <p className="font-semibold group-hover:text-crimson">{t.name}</p>
+                    <div className="flex min-w-0 items-center gap-2.5">
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-crimson/10 text-crimson transition group-hover:bg-crimson/20">
+                        <ToolIcon icon={t.icon} size={16} />
+                      </span>
+                      <p className="truncate font-semibold group-hover:text-crimson">{t.name}</p>
+                    </div>
                     <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] ${t.available ? "bg-emerald-500/15 text-emerald-300" : "bg-zinc-500/15 text-zinc-400"}`}>
                       {t.available ? "Tersedia" : "Butuh server"}
                     </span>

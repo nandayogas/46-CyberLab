@@ -45,6 +45,22 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // Tool buatan admin. Kode sumber dibaca oleh akun aktif (runtime juga membacanya memakai token pengguna).
+    match /customTools/{toolId} {
+      allow read: if isActive();
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['name', 'description', 'category', 'icon', 'language', 'source', 'enabled', 'version', 'createdBy', 'createdAt', 'updatedAt'])
+        && request.resource.data.name is string && request.resource.data.name.size() >= 1 && request.resource.data.name.size() <= 80
+        && request.resource.data.description is string && request.resource.data.description.size() <= 300
+        && request.resource.data.category in ['information', 'network', 'web', 'crypto', 'password', 'forensics', 'dev']
+        && request.resource.data.icon is string && request.resource.data.icon.size() <= 40
+        && request.resource.data.language in ['python', 'javascript', 'bash', 'ruby']
+        && request.resource.data.source is string && request.resource.data.source.size() >= 1 && request.resource.data.source.size() <= 200000
+        && request.resource.data.enabled is bool
+        && request.resource.data.version is int;
+      allow delete: if isAdmin();
+    }
+
     match /activity/{id} {
       allow create: if isActive() && request.resource.data.uid == request.auth.uid;
       allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
