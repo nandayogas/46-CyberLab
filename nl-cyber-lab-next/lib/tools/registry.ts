@@ -29,11 +29,14 @@ export type ToolDef = {
 };
 
 // Setiap tool yang available=true punya implementasi di components/tools/impl.tsx
-// dengan id yang sama. Menambah tool = tambah entri di sini + komponennya.
+// atau components/tools/extra.tsx dengan id yang sama.
 export const TOOLS: ToolDef[] = [
   { id: "dns", name: "DNS Lookup", category: "information", available: true,
     description: "Cek record A, AAAA, MX, TXT, dan NS lewat DNS-over-HTTPS.",
     docs: "Mengirim permintaan ke dns.google. Hanya membaca data DNS publik. Butuh koneksi internet." },
+  { id: "url", name: "URL Analyzer", category: "information", available: true,
+    description: "Membedah struktur URL dan menandai pola yang mencurigakan.",
+    docs: "Analisis lokal tanpa mengakses URL. Hasilnya indikasi awal, bukan vonis." },
   { id: "whois", name: "WHOIS", category: "information", available: false,
     description: "Informasi registrasi domain.",
     docs: "Memerlukan server karena protokol WHOIS tidak bisa diakses langsung dari browser.",
@@ -50,9 +53,9 @@ export const TOOLS: ToolDef[] = [
     description: "Memeriksa port terbuka pada target yang diizinkan.",
     docs: "Hanya untuk sistem milik sendiri atau yang sudah mendapat izin tertulis.",
     unavailableReason: "Butuh server dan validasi scope target." },
-  { id: "url", name: "URL Analyzer", category: "information", available: true,
-    description: "Membedah struktur URL dan menandai pola yang mencurigakan.",
-    docs: "Analisis lokal tanpa mengakses URL. Hasilnya indikasi awal, bukan vonis." },
+  { id: "subnet", name: "Subnet Calculator", category: "network", available: true,
+    description: "Menghitung network, broadcast, host pertama dan terakhir, serta jumlah host dari IPv4/prefix.",
+    docs: "Perhitungan murni di browser. Hanya IPv4." },
   { id: "hashgen", name: "Hash Generator", category: "crypto", available: true,
     description: "SHA-1, SHA-256, SHA-384, dan SHA-512 dari teks.",
     docs: "Menggunakan Web Crypto API di browser." },
@@ -62,6 +65,12 @@ export const TOOLS: ToolDef[] = [
   { id: "base64", name: "Base64", category: "crypto", available: true,
     description: "Encode dan decode Base64 dengan dukungan UTF-8.",
     docs: "Encoding, bukan enkripsi." },
+  { id: "urlcodec", name: "URL Encoder/Decoder", category: "crypto", available: true,
+    description: "Encode dan decode komponen URL (percent-encoding).",
+    docs: "Encoding, bukan enkripsi. Diproses lokal." },
+  { id: "hexcodec", name: "Hex Encoder/Decoder", category: "crypto", available: true,
+    description: "Mengubah teks UTF-8 menjadi hex dan sebaliknya.",
+    docs: "Encoding, bukan enkripsi. Diproses lokal." },
   { id: "aes", name: "AES Encryption Playground", category: "crypto", available: true,
     description: "Enkripsi dan dekripsi AES-256-GCM dengan passphrase.",
     docs: "Kunci diturunkan dari passphrase dengan PBKDF2 (150.000 iterasi). Passphrase tidak disimpan." },
@@ -83,4 +92,13 @@ export const TOOLS: ToolDef[] = [
   { id: "time", name: "Unix Time Converter", category: "dev", available: true,
     description: "Konversi timestamp Unix dan tanggal ISO.",
     docs: "Diproses lokal dengan zona waktu perangkat." },
+  { id: "uuid", name: "UUID Generator", category: "dev", available: true,
+    description: "Membuat UUID v4 acak dengan crypto.randomUUID.",
+    docs: "Dibuat di browser. Membutuhkan koneksi HTTPS (atau localhost)." },
+  { id: "regex", name: "Regex Tester", category: "dev", available: true,
+    description: "Menguji pola regular expression dan menampilkan kecocokan beserta grup.",
+    docs: "Diproses lokal. Pola yang rumit bisa lambat pada teks panjang; teks dibatasi 5000 karakter." },
+  { id: "diff", name: "Text Diff", category: "dev", available: true,
+    description: "Membandingkan dua teks baris demi baris.",
+    docs: "Diproses lokal. Maksimal 500 baris per teks." },
 ];

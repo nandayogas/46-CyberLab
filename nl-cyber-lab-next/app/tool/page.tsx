@@ -9,6 +9,7 @@ import { logActivity } from "@/lib/data";
 import { useTools } from "@/lib/tools/useTools";
 import { CATEGORIES } from "@/lib/tools/registry";
 import { IMPL } from "@/components/tools/impl";
+import { EXTRA } from "@/components/tools/extra";
 
 export default function ToolPage() {
   return (
@@ -49,7 +50,7 @@ function ToolContent() {
     );
   }
 
-  const Impl = IMPL[tool.id];
+  const Impl = IMPL[tool.id] ?? EXTRA[tool.id];
   const blocked = !tool.enabled && !isAdmin;
 
   return (
