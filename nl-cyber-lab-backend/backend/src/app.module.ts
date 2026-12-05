@@ -7,6 +7,7 @@ import { AuditModule } from "./audit/audit.module";
 import { HealthController } from "./health/health.controller";
 import { MeController } from "./me/me.controller";
 import { AdminController } from "./admin/admin.controller";
+import { ToolsModule } from "./tools/tools.module";
 
 @Module({
   imports: [
@@ -15,6 +16,7 @@ import { AdminController } from "./admin/admin.controller";
     RedisModule,
     AuthModule,
     AuditModule,
+    ToolsModule,
   ],
   controllers: [HealthController, MeController, AdminController],
 })

@@ -1,3 +1,5 @@
+import type { CustomMeta } from "./custom-types";
+
 export type Category =
   | "information"
   | "network"
@@ -26,6 +28,10 @@ export type ToolDef = {
   // false = tool butuh server; tidak ditampilkan sebagai berfungsi.
   available: boolean;
   unavailableReason?: string;
+  // Nama ikon dari ICON_OPTIONS (lib/tools/icons.tsx). Kosong = ikon bawaan.
+  icon?: string;
+  // Hanya untuk tool buatan admin yang disimpan di Firestore (koleksi customTools).
+  custom?: CustomMeta;
 };
 
 // Setiap tool yang available=true punya implementasi di components/tools/impl.tsx

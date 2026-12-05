@@ -35,6 +35,20 @@ npm run set-role -- admin@contoh.com admin
 - **Jangan commit** file `.env.local` atau service account JSON. `.gitignore` sudah mengecualikannya, tetapi tetap periksa sebelum `git push`.
 - **Repository harus Private** sampai MFA dan proteksi server selesai.
 
+## 6. Tambah tool dari panel admin
+
+Tab **Admin Panel → Tools** → **+ Tambah Tool**. Isi nama, deskripsi, kategori, ikon, bahasa pemrograman, lalu
+paste kode atau upload file. Tool langsung tampil di katalog (realtime) dan memiliki halamannya sendiri di `/tool/?id=…`.
+
+Yang harus diatur agar tool bisa **dijalankan** (bukan hanya tersimpan):
+
+1. Deploy backend (lihat `nl-cyber-lab-backend/backend/README.md`), lalu isi `NEXT_PUBLIC_BACKEND_URL`
+   di `.env.local` atau GitHub Secrets dengan URL backend.
+2. Publish `firestore.rules` terbaru (koleksi `customTools`).
+3. Tool bawaan tetap berjalan seperti sebelumnya di browser. Tool buatan admin dijalankan di backend dalam sandbox Docker.
+
+Tanpa backend, halaman tool buatan admin menampilkan pesan bahwa runtime belum dikonfigurasi.
+
 ## 5. Yang belum ada
 
 - Halaman MFA enrollment dan challenge.
