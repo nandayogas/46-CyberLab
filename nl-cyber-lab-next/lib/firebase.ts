@@ -2,8 +2,7 @@ import { initializeApp, getApps, getApp } from "firebase/app";
 import { getAuth } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
 
-// Konfigurasi web Firebase bersifat publik dan aman di frontend.
-// Keamanan data dijaga oleh Firestore Rules dan Firebase Auth, bukan oleh kerahasiaan config ini.
+// Konfigurasi web Firebase bersifat publik. Keamanan data dijaga oleh Firestore Rules.
 const config = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
   authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
@@ -14,9 +13,7 @@ const config = {
 };
 
 if (!config.apiKey || !config.projectId) {
-  throw new Error(
-    "Konfigurasi Firebase belum lengkap. Salin .env.example menjadi .env.local dan isi nilainya."
-  );
+  throw new Error("Konfigurasi Firebase belum lengkap. Isi .env.local (lokal) atau GitHub Secrets (deploy).");
 }
 
 export const app = getApps().length ? getApp() : initializeApp(config);

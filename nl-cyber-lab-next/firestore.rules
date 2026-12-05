@@ -7,25 +7,50 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    // Role admin hanya bisa berasal dari custom claim yang ditetapkan lewat Admin SDK.
+    // Admin hanya dari custom claim yang ditetapkan lewat Admin SDK (scripts/set-role.mjs).
     function isAdmin() {
       return signedIn() && request.auth.token.admin == true;
     }
 
-    // Metadata user: user hanya bisa membaca dokumennya sendiri.
-    // Penulisan hanya dari Admin SDK (scripts/set-role.mjs), jadi klien tidak bisa menaikkan role.
-    match /users/{uid} {
-      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
-      allow write: if false;
+    function ownProfileExists() {
+      return exists(/databases/$(database)/documents/users/$(request.auth.uid));
     }
 
-    // Konfigurasi aplikasi: dibaca user yang login, ditulis admin.
-    match /app_config/{docId} {
-      allow read: if signedIn();
+    // Akun aktif: admin, atau user yang statusnya sudah disetujui admin.
+    function isActive() {
+      return isAdmin() || (signedIn() && ownProfileExists() &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.status == 'active');
+    }
+
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      // Pendaftaran sendiri selalu mulai sebagai 'pending' dengan role 'user'.
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['email', 'status', 'role', 'createdAt', 'displayName'])
+        && request.resource.data.status == 'pending'
+        && request.resource.data.role == 'user';
+      // User hanya boleh mengubah displayName. Status dan role hanya bisa diubah admin.
+      allow update: if isAdmin() || (signedIn() && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName']));
+      allow delete: if isAdmin();
+    }
+
+    match /toolConfig/{toolId} {
+      allow read: if isActive();
       allow write: if isAdmin();
     }
 
-    // Default: tolak semua akses lain.
+    match /system/{docId} {
+      allow read: if isActive();
+      allow write: if isAdmin();
+    }
+
+    match /activity/{id} {
+      allow create: if isActive() && request.resource.data.uid == request.auth.uid;
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow update, delete: if false;
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }

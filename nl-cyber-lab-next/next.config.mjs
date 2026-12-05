@@ -1,8 +1,11 @@
+const isPages = process.env.GITHUB_PAGES === "true";
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
-  // Output statis agar bisa di-deploy ke GitHub Pages (Tahap 12).
   output: "export",
   images: { unoptimized: true },
+  trailingSlash: true,
+  basePath: isPages ? "/46-CyberLab" : "",
 };
 export default nextConfig;

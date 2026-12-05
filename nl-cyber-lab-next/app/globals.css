@@ -7,5 +7,20 @@
 }
 
 body {
-  @apply bg-charcoal text-zinc-100 antialiased;
+  @apply bg-[#0b0b0d] text-zinc-100 antialiased;
+  background-image: radial-gradient(circle at 85% -10%, rgba(220, 20, 60, 0.12), transparent 40%);
+  background-attachment: fixed;
+}
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: #2a2a31; border-radius: 8px; }
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+.rise { animation: rise 0.45s ease both; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
 }

@@ -1,45 +1,72 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { onAuthStateChanged, signOut as firebaseSignOut, type User } from "firebase/auth";
-import { auth } from "@/lib/firebase";
+import { doc, getDoc } from "firebase/firestore";
+import { auth, db } from "@/lib/firebase";
+
+export type Profile = {
+  email: string | null;
+  status: "pending" | "active" | "disabled";
+  role: string;
+  displayName?: string;
+};
 
 type AuthState = {
   user: User | null;
+  profile: Profile | null;
   isAdmin: boolean;
+  isActive: boolean;
   loading: boolean;
   logout: () => Promise<void>;
+  refreshProfile: () => Promise<void>;
 };
 
 const AuthContext = createContext<AuthState | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
+  const [profile, setProfile] = useState<Profile | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (u) => {
-      setUser(u);
-      if (u) {
-        // Role admin dibaca dari custom claim yang ditetapkan lewat Admin SDK di server.
-        // Klien tidak bisa mengubah claim ini sendiri.
-        const result = await u.getIdTokenResult();
-        setIsAdmin(result.claims.admin === true);
-      } else {
-        setIsAdmin(false);
-      }
-      setLoading(false);
-    });
-    return unsubscribe;
+  const loadProfile = useCallback(async (u: User) => {
+    const snap = await getDoc(doc(db, "users", u.uid));
+    setProfile(snap.exists() ? (snap.data() as Profile) : null);
   }, []);
+
+  useEffect(() => {
+    return onAuthStateChanged(auth, async (u) => {
+      setUser(u);
+      try {
+        if (u) {
+          const token = await u.getIdTokenResult();
+          setIsAdmin(token.claims.admin === true);
+          await loadProfile(u);
+        } else {
+          setIsAdmin(false);
+          setProfile(null);
+        }
+      } catch {
+        setProfile(null);
+      } finally {
+        setLoading(false);
+      }
+    });
+  }, [loadProfile]);
 
   const logout = async () => {
     await firebaseSignOut(auth);
   };
 
+  const refreshProfile = async () => {
+    if (user) await loadProfile(user);
+  };
+
+  const isActive = isAdmin || profile?.status === "active";
+
   return (
-    <AuthContext.Provider value={{ user, isAdmin, loading, logout }}>
+    <AuthContext.Provider value={{ user, profile, isAdmin, isActive, loading, logout, refreshProfile }}>
       {children}
     </AuthContext.Provider>
   );
