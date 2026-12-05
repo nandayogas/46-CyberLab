@@ -13,7 +13,6 @@ const MESSAGES: Record<string, string> = {
   "auth/user-disabled": "Akun ini dinonaktifkan. Hubungi administrator.",
   "auth/too-many-requests": "Terlalu banyak percobaan. Coba lagi beberapa menit lagi.",
   "auth/network-request-failed": "Koneksi bermasalah. Periksa internet Anda.",
-  "auth/multi-factor-auth-required": "Akun ini memakai MFA. Tantangan MFA belum tersedia di halaman ini.",
 };
 
 export default function LoginPage() {

@@ -28,7 +28,7 @@ function DashboardContent() {
           <h1 className="text-xl font-bold">
             <span className="text-crimson">NL</span> CYBER LAB
           </h1>
-          <p className="text-xs text-zinc-500">Dashboard (Tahap 4 akan menambahkan statistik)</p>
+          <p className="text-xs text-zinc-500">Dashboard</p>
         </div>
         <button
           onClick={onLogout}
@@ -38,18 +38,21 @@ function DashboardContent() {
         </button>
       </header>
 
-      <section className="rounded-2xl border border-white/10 bg-white/[0.04] p-6">
-        <p className="text-sm text-zinc-400">Masuk sebagai</p>
-        <p className="mt-1 font-medium">{user?.email}</p>
-        <p className="mt-3 text-sm">
-          Role:{" "}
-          <span className={isAdmin ? "text-crimson" : "text-zinc-300"}>
-            {isAdmin ? "Administrator" : "User"}
-          </span>
-        </p>
-        <p className="mt-2 text-xs text-zinc-500">
-          Status MFA: belum dikonfigurasi (lihat catatan di README).
-        </p>
+      <section className="space-y-5 rounded-2xl border border-white/10 bg-white/[0.04] p-6">
+        <div>
+          <p className="text-sm text-zinc-400">Masuk sebagai</p>
+          <p className="mt-1 font-medium">{user?.email}</p>
+          <p className="mt-3 text-sm">
+            Role:{" "}
+            <span className={isAdmin ? "text-crimson" : "text-zinc-300"}>
+              {isAdmin ? "Administrator" : "User"}
+            </span>
+          </p>
+        </div>
+
+        <div className="border-t border-white/10 pt-5 text-sm text-zinc-500">
+          MFA: ditunda. Akan diaktifkan sebelum aplikasi dipakai untuk data nyata.
+        </div>
       </section>
     </main>
   );
